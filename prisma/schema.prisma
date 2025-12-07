@@ -1,0 +1,76 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "fullTextIndex"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_PRISMA_URL") // uses connection pooling
+}
+
+model User {
+  id                       Int           @id
+  prenom                   String?       @db.VarChar(255)
+  nom                      String?       @db.VarChar(255)
+  email                    String        @unique
+  adresse                  String?       @db.VarChar(255)
+  residence_administrative String?       @db.VarChar(255)
+  mobile                   String?       @db.VarChar(255)
+  password                 String        @db.VarChar(255)
+  isAdmin                  Boolean       @default(false)
+  created_at               DateTime      @default(now())
+  updated_at               DateTime      @updatedAt
+  desactivated_at          DateTime?
+  sessions                 Session[]
+  reclamations             Reclamation[]
+
+  @@index([prenom], name: "prenom_index")
+  @@index([nom], name: "nom_index")
+  @@index([email], name: "email_index")
+}
+
+model Session {
+  id        String   @id
+  userId    Int
+  expiresAt DateTime
+  user      User     @relation(references: [id], fields: [userId], onDelete: Cascade)
+}
+
+model Reclamation {
+  id                Int                  @id @default(autoincrement())
+  date_reclamation  DateTime             @default(now())
+  id_user           Int
+  msisdn_client     String
+  numero_serie      String
+  resultat_recharge ResultatRechargeEnum @default(NonTraite)
+  carterecharge     Carterecharge        @relation(fields: [numero_serie], references: [numero_serie], onDelete: Cascade)
+  user              User                 @relation(fields: [id_user], references: [id], onDelete: Cascade)
+}
+
+model Carterecharge {
+  id                Int           @id @default(autoincrement())
+  numero_serie      String        @unique
+  code_recharge     String        @db.VarChar(255)
+  destinationMSISDN Int
+  usage_date        DateTime
+  voucher_status    String        @db.VarChar(255)
+  montant           Float
+  reclamations      Reclamation[]
+
+  @@index([id, numero_serie, montant, code_recharge, destinationMSISDN, usage_date, voucher_status])
+  @@index([numero_serie], name: "numero_serie_index")
+  @@index([destinationMSISDN], name: "destinationMSISDN_index")
+  @@index([usage_date], name: "usage_date_index")
+  @@index([voucher_status], name: "voucher_status_index")
+}
+
+enum ResultatRechargeEnum {
+  Traite
+  NonTraite
+}
