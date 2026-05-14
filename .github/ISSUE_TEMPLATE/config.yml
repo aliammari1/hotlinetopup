@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💭 Feature Request
+    url: https://github.com/aliammari1/hotlinetopup/issues/new?template=feature_request.md
+    about: Suggest a new feature or enhancement for Hotline-Topup
+  - name: 🐛 Bug Report
+    url: https://github.com/aliammari1/hotlinetopup/issues/new?template=bug_report.md
+    about: Report a bug or unexpected behavior
+  - name: 💭 Discussions
+    url: https://github.com/aliammari1/hotlinetopup/discussions
+    about: Ask questions, share ideas, or get help
+  - name: 📞 Contact
+    url: mailto:ammari.ali.0001@gmail.com
+    about: Contact the maintainer directly for security issues or commercial licensing
