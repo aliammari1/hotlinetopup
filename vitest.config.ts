@@ -20,6 +20,7 @@ export default defineConfig({
         'src/lib/handle-error.ts',
         'src/lib/filter-column.ts',
         'src/lib/utils.ts',
+        'src/lib/rate-limit.ts',
         'src/middleware.ts',
         'src/app/api/**/route.ts',
         'src/lib/ai/**/*.ts',

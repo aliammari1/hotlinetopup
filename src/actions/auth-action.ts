@@ -4,8 +4,13 @@ import type { Session, User } from 'lucia';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
+import { headers } from 'next/headers';
 import { lucia } from '@/lib/auth';
+import { log } from '@/lib/logger';
 import prisma from '@/lib/prisma';
+import { clientIp, rateLimit } from '@/lib/rate-limit';
+
+const logger = log('auth-action');
 
 const PASSWORD_CONFIG = {
   memoryCost: 19456,
@@ -42,6 +47,15 @@ export async function login(user: {
   const password = user.password;
   if (!validatePassword(password)) {
     return { error: 'Invalid password' };
+  }
+
+  // Throttle login attempts per client IP (10 / 5 min) to slow credential
+  // stuffing / brute force against the matricule+password pair.
+  const ip = clientIp(headers());
+  const limit = rateLimit(`login:${ip}`, { limit: 10, windowMs: 5 * 60_000 });
+  if (!limit.success) {
+    logger.warn({ ip }, 'login rate limited');
+    return { error: 'Too many login attempts — please wait a few minutes.' };
   }
 
   const existingUser = await prisma.user.findUnique({
@@ -90,7 +104,7 @@ export const validateRequest = cache(
         );
       }
     } catch (err) {
-      console.log(err);
+      logger.error({ err }, 'failed to refresh session cookie');
     }
     return result;
   },
