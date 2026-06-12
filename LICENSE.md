@@ -1,4 +1,8 @@
+<!-- SPDX-License-Identifier: LicenseRef-Source-Available-1.0 -->
+
 # Source-Available License 1.0
+
+`SPDX-License-Identifier: LicenseRef-Source-Available-1.0`
 
 Copyright (c) 2026 Ali Ammari
 
@@ -101,6 +105,7 @@ The Licensed Work, including but not limited to the Hotline-Topup recharge & cla
 The Licensed Work may include third-party libraries, assets, or components (including but not limited to Next.js, React, Prisma, Tailwind CSS, Radix UI, Recharts, and Lucia Auth). The Licensor does NOT own these third-party components. Each third-party component retains its original license and copyright.
 
 Users are responsible for:
+
 - Reviewing all third-party licenses
 - Ensuring compliance with third-party terms
 - Obtaining separate licenses for Commercial Use of third-party components if required
@@ -127,4 +132,4 @@ By using, copying, modifying, or distributing the Licensed Work, You indicate Yo
 
 ---
 
-*This is a source-available license. It is NOT an Open Source Initiative (OSI) approved open-source license. For open-source licensing options, contact the Licensor.*
+_This is a source-available license. It is NOT an Open Source Initiative (OSI) approved open-source license. For open-source licensing options, contact the Licensor._

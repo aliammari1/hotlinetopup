@@ -1,0 +1,11 @@
+title = "HotlineTopUp gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known non-secret demo placeholders"
+# The admin:admin connection string in .env.example is a documented LOCAL demo
+# credential, not a real secret. Everything else is scanned normally.
+paths = ['''\.env\.example$''']
+regexes = ['''postgresql://admin:admin@''']
