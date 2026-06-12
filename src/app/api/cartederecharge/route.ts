@@ -3,9 +3,9 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
-  const id = Number(searchParams?.get('id'));
-  const offset = Number(searchParams?.get('offset'));
-  const take = Number(searchParams?.get('take'));
+  const id = searchParams?.get('id');
+  const offset = searchParams?.get('offset');
+  const take = searchParams?.get('take');
   if (id) {
     const carteDeRecharge = await prisma.carterecharge.findUnique({
       where: {
@@ -13,14 +13,16 @@ export async function GET(req: NextRequest) {
       },
     });
     return NextResponse.json(carteDeRecharge, { status: 200 });
-  } else if (!isNaN(offset) && !isNaN(take)) {
-    console.log('offset', offset, 'take', take);
+  } else if (offset !== null && take !== null) {
+    const offsetNum = Number(offset);
+    const takeNum = Number(take);
     const carteDeRecharges = await prisma.carterecharge.findMany({
-      skip: offset,
-      take,
+      skip: offsetNum,
+      take: takeNum,
     });
 
-    const newOffset = carteDeRecharges.length >= take ? offset + take : null;
+    const newOffset =
+      carteDeRecharges.length >= takeNum ? offsetNum + takeNum : null;
     const totalCartesDeRecharges = await prisma.carterecharge.count();
     return NextResponse.json(
       {
