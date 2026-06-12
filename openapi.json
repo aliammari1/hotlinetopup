@@ -1,0 +1,589 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "HotlineTopUp Internal API",
+    "version": "0.1.0",
+    "description": "Internal back-office API for prepaid recharge-card management and claims (réclamations). Not a public API."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same-origin"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "prenom": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "nom": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "adresse": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "residence_administrative": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "mobile": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6
+          },
+          "isAdmin": {
+            "type": "boolean",
+            "default": false
+          },
+          "created_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "desactivated_at": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "prenom",
+          "nom",
+          "email",
+          "adresse",
+          "residence_administrative",
+          "mobile",
+          "password"
+        ]
+      },
+      "Reclamation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "date_reclamation": {
+            "type": "string",
+            "nullable": true
+          },
+          "id_user": {
+            "type": "number"
+          },
+          "msisdn_client": {
+            "type": "string"
+          },
+          "numero_serie": {
+            "type": "string"
+          },
+          "resultat_recharge": {
+            "type": "string",
+            "enum": [
+              "Traite",
+              "NonTraite"
+            ],
+            "default": "NonTraite"
+          }
+        },
+        "required": [
+          "id_user",
+          "msisdn_client",
+          "numero_serie"
+        ]
+      },
+      "Carterecharge": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "code_recharge": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "numero_serie": {
+            "type": "string"
+          },
+          "destinationMSISDN": {
+            "type": "number"
+          },
+          "usage_date": {
+            "type": "string",
+            "nullable": true
+          },
+          "voucher_status": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "montant": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "code_recharge",
+          "numero_serie",
+          "destinationMSISDN",
+          "usage_date",
+          "voucher_status",
+          "montant"
+        ]
+      },
+      "ResultatRechargeEnum": {
+        "type": "string",
+        "enum": [
+          "Traite",
+          "NonTraite"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/users": {
+      "get": {
+        "summary": "List users (paginated)",
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Pagination offset"
+            },
+            "required": false,
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Page size"
+            },
+            "required": false,
+            "name": "take",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated users",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    },
+                    "newOffset": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "totalUsers": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "newOffset",
+                    "totalUsers"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create one or many users",
+        "tags": [
+          "Users"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "data": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/User"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/User"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "count",
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Failed to create user(s)"
+          }
+        }
+      }
+    },
+    "/api/reclamations": {
+      "get": {
+        "summary": "Search reclamations by voucher serial",
+        "tags": [
+          "Reclamations"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "numero_serie"
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching reclamations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reclamations": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Reclamation"
+                      }
+                    },
+                    "newOffset": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "totalReclamations": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "reclamations",
+                    "newOffset",
+                    "totalReclamations"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create one or many reclamations",
+        "tags": [
+          "Reclamations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "data": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/Reclamation"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Reclamation"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "count",
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Failed to create reclamation(s)"
+          }
+        }
+      }
+    },
+    "/api/cartederecharge": {
+      "get": {
+        "summary": "Get a recharge card by serial, or list (paginated)",
+        "tags": [
+          "Cartederecharge"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "numero_serie"
+            },
+            "required": false,
+            "name": "id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "take",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A card or a paginated list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Carterecharge"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id"
+          }
+        }
+      }
+    },
+    "/api/chart": {
+      "get": {
+        "summary": "Aggregated reclamation analytics for charts",
+        "tags": [
+          "Analytics"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week"
+              ],
+              "description": "Chart bucket"
+            },
+            "required": true,
+            "name": "charttype",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daily data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Reclamation"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No data for this chart type"
+          }
+        }
+      }
+    },
+    "/api/excel": {
+      "get": {
+        "summary": "Export a model (User | Reclamation | Carterecharge) for Excel",
+        "tags": [
+          "Excel"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "User",
+                "Reclamation",
+                "Carterecharge"
+              ]
+            },
+            "required": true,
+            "name": "modelname",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "take",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exported rows + count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    },
+                    "count": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "count"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Bulk import rows for a model from an Excel upload",
+        "tags": [
+          "Excel"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "modelname": {
+                    "type": "string",
+                    "enum": [
+                      "User",
+                      "Reclamation",
+                      "Carterecharge"
+                    ]
+                  },
+                  "count": {
+                    "type": "number"
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "nullable": true
+                    }
+                  }
+                },
+                "required": [
+                  "modelname",
+                  "count",
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  }
+}
