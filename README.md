@@ -38,15 +38,52 @@ over users / cards / claims, Excel import-export, analytics charts, and — the 
 
 ---
 
+## Demo
+
+> **Live demo:** _hosted on Cloudflare Pages_ — `https://hotlinetopup.pages.dev` (set after the first
+> deploy; see [`wrangler.toml`](wrangler.toml) and the deploy workflow). It runs against a seeded,
+> **read-only** Neon database behind Cloudflare Hyperdrive.
+
+**Seeded read-only demo login:** matricule `10001` · password `password123`.
+The demo has no `ANTHROPIC_API_KEY`, so the AI co-pilot returns its deterministic heuristic fallback
+(clearly labelled in the UI) — the full Claude path runs locally / in your own deploy with a key set.
+
+### Deploy your own
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/aliammari1/hotlinetopup)
+
+```bash
+# 1. Build the Next.js app for Cloudflare with OpenNext
+bunx @opennextjs/cloudflare build
+
+# 2. Create a Hyperdrive binding pointing at your Neon Postgres
+wrangler hyperdrive create hotlinetopup-db \
+  --connection-string="postgresql://USER:PASS@HOST.neon.tech/db?sslmode=require"
+# paste the returned id into wrangler.toml ([[hyperdrive]].id)
+
+# 3. (optional) Add the AI key as an encrypted secret to enable the live Claude co-pilot
+wrangler pages secret put ANTHROPIC_API_KEY
+
+# 4. Deploy
+wrangler pages deploy
+```
+
+See **[Engineering decisions](#engineering-decisions)** for why this is Hyperdrive → Neon (Postgres)
+rather than D1.
+
+---
+
 ## Features (what the code actually does)
 
 - **Lucia authentication** — session-based staff login with Argon2 password hashing, origin-checked
   middleware, admin vs client roles.
 - **Recharge-card & claims management** — server-rendered dashboard with a TanStack data table
   (server-side pagination, faceted filtering, sorting) over Users, Cartes de recharge, and Réclamations.
-- **AI claims-triage / voucher-fraud co-pilot** — sends a claim + its linked voucher to Claude
-  (`claude-haiku-4-5`) via forced tool-use and returns `{risk_score, suggested_resultat, reason}` to
-  pre-fill the `ResultatRechargeEnum`. Degrades to a deterministic heuristic when no API key is set.
+- **AI claims-triage / voucher-fraud co-pilot** — a **"Suggest with AI"** button in the reclamation
+  update sheet sends the claim + its linked voucher to Claude (`claude-haiku-4-5`) via forced tool-use
+  and returns `{risk_score, suggested_resultat, reason}`. The suggested disposition pre-fills the
+  `ResultatRechargeEnum` field (the agent still confirms before saving); the risk score and reason are
+  surfaced inline. Degrades to a deterministic heuristic when no API key is set, so it works everywhere.
 - **Excel import / export** — bulk import and export of any model via ExcelJS / fast-csv.
 - **Analytics** — Recharts visualisations of claim volume over time.
 - **OpenAPI reference** — the 5 internal route handlers are documented from their Zod schemas
@@ -175,6 +212,22 @@ Data model (Prisma): `User` ↔ `Reclamation` ↔ `Carterecharge`, with `Session
 
 ![Dashboard](docs/screenshots/dashboard.png)
 ![Features](docs/screenshots/features.png)
+
+---
+
+## Project niche & where it fits
+
+There are plenty of generic admin dashboards, but very few **open, runnable references for a prepaid
+telecom claims back-office** — the recharge-card / voucher-fraud / _réclamation_ workflow. That niche
+framing is the point:
+
+- **Show HN / Product Hunt angle:** _"An open-source recharge-card & claims back-office for prepaid
+  telecom — with an AI voucher-fraud triage co-pilot (Next.js 14, Prisma, Lucia, Cloudflare)."_
+- **Topics:** `nextjs` · `prisma` · `lucia-auth` · `telecom` · `back-office` · `fraud-detection` ·
+  `claims-management` · `cloudflare-pages` · `hyperdrive` · `anthropic` · `bun` · `typescript`.
+- **Self-hosting / awesome lists:** a fit for _awesome-nextjs_ (App Router + RSC + server actions
+  reference) and _awesome-selfhosted_ (self-hostable internal tool with its own source-available
+  license, Docker-free Bun/Postgres setup, and a one-click Cloudflare deploy).
 
 ---
 
