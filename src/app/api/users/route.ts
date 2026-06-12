@@ -5,8 +5,10 @@ import prisma from '@/lib/prisma';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
-  const offset = Number(searchParams.get('offset')) ?? 0;
-  const take = Number(searchParams.get('take')) ?? 5; // Default to 5 if not provided
+  const offsetParam = searchParams.get('offset');
+  const takeParam = searchParams.get('take');
+  const offset = offsetParam !== null ? Number(offsetParam) : 0;
+  const take = takeParam !== null ? Number(takeParam) : 5; // Default to 5 if not provided
 
   const users = await prisma.user.findMany({
     skip: offset,

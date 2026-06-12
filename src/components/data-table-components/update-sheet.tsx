@@ -30,6 +30,8 @@ import {
 } from '@/components/ui/sheet';
 import { z, ZodObject } from 'zod';
 import { updateItem } from '@/actions/users/update-action';
+import { triageReclamationById } from '@/actions/ai/triage-action';
+import { Sparkles } from 'lucide-react';
 import { getZodDefaultValues } from '@/lib/utils';
 import { modelWithId } from '@/constants';
 import { usePathname } from 'next/navigation';
@@ -48,8 +50,9 @@ import {
 import { Switch } from '../ui/switch';
 import { PasswordInput } from '../ui/password-input';
 
-interface UpdateSheetProps<T>
-  extends React.ComponentPropsWithRef<typeof Sheet> {
+interface UpdateSheetProps<T> extends React.ComponentPropsWithRef<
+  typeof Sheet
+> {
   item: T;
   modelname:
     | typeof Prisma.ModelName.User
@@ -68,6 +71,7 @@ export function UpdateSheet<T extends modelWithId>({
   const columns = getCols(modelname);
   let cols: { name: string; type: string; label: string }[];
   const [isUpdatePending, startUpdateTransition] = React.useTransition();
+  const [isTriagePending, startTriageTransition] = React.useTransition();
   switch (modelname) {
     case Prisma.ModelName.User:
       cols = columns.filter(
@@ -142,6 +146,30 @@ export function UpdateSheet<T extends modelWithId>({
       form.reset();
       props.onOpenChange?.(false);
       toast.success('Task updated');
+    });
+  }
+
+  /**
+   * AI claims-triage co-pilot. Calls the server action for this Reclamation,
+   * then pre-fills the `resultat_recharge` field with the suggested disposition
+   * and surfaces the risk score + reason. The human still confirms before saving.
+   */
+  function onTriage() {
+    startTriageTransition(async () => {
+      const { triage, error } = await triageReclamationById(item.id);
+      if (error || !triage) {
+        toast.error(error ?? 'Triage failed');
+        return;
+      }
+      form.setValue('resultat_recharge', triage.suggested_resultat, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      const label = triage.fallback ? 'Heuristic' : 'AI';
+      toast.info(
+        `${label} suggests ${triage.suggested_resultat} · risk ${triage.risk_score}/100`,
+        { description: triage.reason },
+      );
     });
   }
 
@@ -249,6 +277,18 @@ export function UpdateSheet<T extends modelWithId>({
               </LabelInputContainer>
             ))}
             <SheetFooter className="gap-2 pt-2 sm:space-x-0">
+              {modelname === Prisma.ModelName.Reclamation && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="mr-auto gap-1.5"
+                  disabled={isTriagePending}
+                  onClick={onTriage}
+                >
+                  <Sparkles className="size-4" />
+                  {isTriagePending ? 'Triaging…' : 'Suggest with AI'}
+                </Button>
+              )}
               <SheetClose asChild>
                 <Button type="button" variant="outline">
                   Cancel
