@@ -1,227 +1,195 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,14,20&height=180&section=header&text=HotlineTopUp&fontSize=55&fontColor=fff&animation=fadeIn&fontAlignY=38" width="100%">
+<!-- TODO: replace with the committed banner (assets/banner.svg → assets/banner.png, 1280×640). See BANNER.md. -->
+<img src="assets/banner.svg" alt="HotlineTopUp" width="100%">
 
-# HotlineTopUp — Smart Recharge & Claims Platform
+# HotlineTopUp
 
-[![GitHub Stars](https://img.shields.io/github/stars/aliammari1/hotlinetopup?style=flat-square)](https://github.com/aliammari1/hotlinetopup/stargazers)
-[![GitHub Issues](https://img.shields.io/github/issues/aliammari1/hotlinetopup?style=flat-square)](https://github.com/aliammari1/hotlinetopup/issues)
-[![GitHub License](https://img.shields.io/badge/License-Source--Available-orange?style=flat-square)](LICENSE.md)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-hotlinetopup.vercel.app-blue?style=flat-square)](https://hotlinetopup.vercel.app)
+### Open-source recharge-card & customer-claims back-office for prepaid telecom
+
+[![CI](https://github.com/aliammari1/hotlinetopup/actions/workflows/ci.yml/badge.svg)](https://github.com/aliammari1/hotlinetopup/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/aliammari1/hotlinetopup/actions/workflows/codeql.yml/badge.svg)](https://github.com/aliammari1/hotlinetopup/actions/workflows/codeql.yml)
+[![codecov](https://codecov.io/gh/aliammari1/hotlinetopup/branch/main/graph/badge.svg)](https://codecov.io/gh/aliammari1/hotlinetopup)
+[![License: Source-Available](https://img.shields.io/badge/License-Source--Available--1.0-orange?style=flat-square)](LICENSE.md)
 
 [![Next.js](https://img.shields.io/badge/Next.js-14.2-black?style=flat-square&logo=next.js)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue?style=flat-square&logo=typescript)](https://typescriptlang.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)](https://typescriptlang.org)
 [![Prisma](https://img.shields.io/badge/Prisma-5.19-2D3748?style=flat-square&logo=prisma)](https://prisma.io)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com)
-[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square&logo=react)](https://react.dev)
-[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=flat-square&logo=vercel)](https://vercel.com)
-
-### *Modern, intelligent platform for managing recharge cards and handling customer claims*
-
-[🚀 Live Demo](https://hotlinetopup.vercel.app) • [📖 Documentation](#documentation) • [🐛 Report Bug](https://github.com/aliammari1/hotlinetopup/issues) • [💡 Request Feature](https://github.com/aliammari1/hotlinetopup/issues)
+[![Bun](https://img.shields.io/badge/Bun-1.x-000000?style=flat-square&logo=bun)](https://bun.sh)
 
 </div>
 
 ---
 
-## What is HotlineTopUp?
+## What it is
 
-HotlineTopUp is a modern, intelligent platform focused on managing recharge cards and handling customer claims in the telecommunications industry. Built with cutting-edge web technologies, it enables efficient card lifecycle management, dispute resolution, and analytics for prepaid services.
+HotlineTopUp is a **back-office web app** for telecom hotline / customer-service teams who handle
+**prepaid recharge-card claims** (_réclamations_). An agent looks up a recharge card by serial number,
+reviews its voucher status, and resolves the customer's claim — marking it **`Traite`** (resolved) or
+**`NonTraite`** (held for review).
 
-Managing prepaid recharge operations at scale is complex. Operators need to track millions of cards, handle customer disputes, monitor fraud patterns, and ensure regulatory compliance — all while providing a seamless experience for both staff and customers. HotlineTopUp solves this by providing a unified dashboard that combines inventory management, claims processing, real-time analytics, and customer self-service in one powerful application.
+It is a focused internal tool, not a consumer product: secure staff login, a fast filterable data table
+over users / cards / claims, Excel import-export, analytics charts, and — the differentiator — an
+**AI claims-triage co-pilot** that scores voucher-fraud risk and pre-fills the suggested disposition.
 
-Whether you're a telecom operator managing prepaid card distribution, a customer service team handling recharge disputes, or an analyst tracking sales patterns, HotlineTopUp gives you the tools to work smarter and faster.
-
----
-
-## ✨ Key Features
-
-### 🌐 Modern Web Application
-- **Next.js 14+ Framework** — Latest React-based framework for optimal performance with App Router
-- **TypeScript Integration** — Full type-safe development with enhanced code quality
-- **Responsive Design** — Mobile-first approach with seamless cross-device experience
-- **Server-Side Rendering** — Optimized SEO and lightning-fast page loads
-- **Progressive Web App** — App-like experience with offline capabilities
-
-### 📱 Telecommunications Management
-- **Service Dashboard** — Comprehensive overview of telecom services and metrics
-- **Real-time Monitoring** — Live network status and service availability tracking
-- **Customer Portal** — Self-service options for subscribers and businesses
-- **Billing Integration** — Automated billing and payment processing systems
-- **Multi-operator Support** — Compatible with major mobile operators
-
-### 🔧 Technical Excellence
-- **Type Safety** — Full TypeScript implementation for robust development
-- **Modern UI/UX** — Contemporary design following latest design principles
-- **Performance Optimized** — Lighthouse score 95+ for optimal user experience
-- **Accessibility** — WCAG 2.1 AA compliant for inclusive access
-- **Security First** — Enterprise-grade security with Lucia Auth and data protection
-
-### 🚀 Advanced Capabilities
-- **API Integration** — RESTful APIs for third-party service integration
-- **Real-time Updates** — WebSocket connections for live data synchronization
-- **Multi-language Support** — Arabic, French, and English localization
-- **Data Analytics** — Recharts-powered visualizations for business intelligence
-- **Export Functionality** — Excel and CSV export for reporting
+> **Why it exists:** prepaid recharge disputes are high-volume and repetitive. Most claims are legitimate;
+> a few are fraud (a voucher already consumed, an amount that doesn't match, a mismatched MSISDN). This app
+> gives a small team one screen to work claims fast and an AI second opinion on the risky ones.
 
 ---
 
-## 🛠 Tech Stack
+## Features (what the code actually does)
 
-| Category | Technology |
-|----------|-----------|
-| **Framework** | [Next.js 14.2](https://nextjs.org) with App Router |
-| **Language** | [TypeScript 5.0+](https://typescriptlang.org) |
-| **Styling** | [Tailwind CSS 3.4](https://tailwindcss.com) |
-| **UI Components** | [Radix UI](https://radix-ui.com) + [shadcn/ui](https://ui.shadcn.com) |
-| **Database** | [PostgreSQL](https://postgresql.org) via [Prisma 5.19](https://prisma.io) |
-| **ORM** | Prisma Client with migration system |
-| **Authentication** | [Lucia Auth](https://lucia-auth.com) with Argon2 |
-| **Forms** | [React Hook Form](https://react-hook-form.com) + [Zod](https://zod.dev) |
-| **Charts** | [Recharts](https://recharts.org) |
-| **Animations** | [Framer Motion](https://framer.com/motion) |
-| **Tables** | [TanStack Table](https://tanstack.com/table) |
-| **Icons** | [Lucide React](https://lucide.dev) |
-| **Notifications** | [Sonner](https://sonner.emilkowal.ski) |
-| **Deployment** | [Vercel](https://vercel.com) |
+- **Lucia authentication** — session-based staff login with Argon2 password hashing, origin-checked
+  middleware, admin vs client roles.
+- **Recharge-card & claims management** — server-rendered dashboard with a TanStack data table
+  (server-side pagination, faceted filtering, sorting) over Users, Cartes de recharge, and Réclamations.
+- **AI claims-triage / voucher-fraud co-pilot** — sends a claim + its linked voucher to Claude
+  (`claude-haiku-4-5`) via forced tool-use and returns `{risk_score, suggested_resultat, reason}` to
+  pre-fill the `ResultatRechargeEnum`. Degrades to a deterministic heuristic when no API key is set.
+- **Excel import / export** — bulk import and export of any model via ExcelJS / fast-csv.
+- **Analytics** — Recharts visualisations of claim volume over time.
+- **OpenAPI reference** — the 5 internal route handlers are documented from their Zod schemas
+  (`@asteasolutions/zod-to-openapi`) and served as an interactive Scalar page at **`/api-docs`**
+  (spec at `/api/openapi`).
+
+> This README only lists features that exist in the codebase. (Earlier drafts advertised PWA/offline,
+> multi-operator support, WebSockets, billing, and a Lighthouse 95+ score — none of that is implemented,
+> so it's been removed.)
 
 ---
 
-## 🚀 Quick Start
+## Tech stack
 
-### Prerequisites
+| Area         | Choice                                                       |
+| ------------ | ------------------------------------------------------------ |
+| Framework    | Next.js 14 (App Router, RSC)                                 |
+| Language     | TypeScript 5                                                 |
+| Database     | PostgreSQL via Prisma 5                                      |
+| Auth         | Lucia 3 + `@node-rs/argon2`                                  |
+| UI           | Tailwind CSS + Radix UI / shadcn-style components            |
+| Tables       | TanStack Table                                               |
+| Validation   | Zod (shared by forms, routes, and the OpenAPI spec)          |
+| AI           | Anthropic Messages API (`claude-haiku-4-5`)                  |
+| Runtime / PM | Bun                                                          |
+| Tests        | Vitest (unit + mocked-Prisma route tests) + Playwright (e2e) |
+| Hosting      | Cloudflare Pages via OpenNext + Hyperdrive → Neon            |
 
-- Node.js 18+ (LTS recommended)
-- PostgreSQL database
-- pnpm, npm, or yarn
+---
 
-### Installation
+## Quick start
+
+Prerequisites: **Bun ≥ 1.0** and a **PostgreSQL** database.
 
 ```bash
-# Clone the repository
 git clone https://github.com/aliammari1/hotlinetopup.git
 cd hotlinetopup
 
-# Install dependencies
 bun install
 
-# Set up environment variables
-cp .env.example .env.local
-# Edit .env.local with your database credentials and secrets
+# Configure your DB (and optionally the AI key)
+cp .env.example .env
+# edit .env — set DATABASE_PRISMA_URL (and ANTHROPIC_API_KEY for the AI co-pilot)
 
-# Run database migrations
-pnpm db:migrate
+# Apply migrations and seed demo data (admin@ / client@ users, cards, a claim)
+bun run db:migrate:deploy
+bun run db:seed:ci      # small demo seed — or `bun run db:seed` for the large faker seed
 
-# Generate Prisma client
-pnpm db:generate
-
-# Start the development server
-pnpm dev
+bun run dev             # http://localhost:3000
 ```
 
-The application will be available at `http://localhost:3000`.
+**Seeded demo login:** matricule `10001`, password `password123` (admin).
 
-### Production Build
+### Common scripts
 
-```bash
-# Build for production
-pnpm build
-
-# Start production server
-pnpm start
-```
+| Script                                     | Does                                           |
+| ------------------------------------------ | ---------------------------------------------- |
+| `bun run dev` / `build` / `start`          | Next.js dev / production build / serve         |
+| `bun run lint` / `typecheck`               | ESLint / `tsc --noEmit`                        |
+| `bun run test` / `test:coverage`           | Vitest (80% coverage thresholds)               |
+| `bun run test:e2e`                         | Playwright e2e                                 |
+| `bun run openapi:generate`                 | Regenerate `openapi.json` from the Zod schemas |
+| `bun run db:migrate:deploy` / `db:seed:ci` | Apply migrations / seed demo data              |
 
 ---
 
-## 🏗 Architecture
-
-HotlineTopUp follows a modern layered architecture built on Next.js 14 with the App Router:
+## Architecture
 
 ```
 src/
-├── app/                    # Next.js App Router
-│   ├── (auth)/            # Authentication routes (grouped)
-│   ├── (dashboard)/       # Dashboard routes (grouped)
-│   ├── api/               # API routes
-│   └── layout.tsx         # Root layout
-├── components/
-│   ├── ui/                # Reusable UI components (shadcn/ui + Radix)
-│   ├── forms/             # Form components
-│   └── layout/            # Layout components
+├── app/
+│   ├── (client)/          # client-facing routes
+│   ├── dashboard/         # staff back-office (users, cards, reclamations, settings)
+│   ├── login/             # Lucia login
+│   ├── api/               # 5 route handlers + /api/openapi
+│   └── api-docs/          # Scalar OpenAPI reference page
+├── actions/
+│   ├── auth-action.ts     # Lucia login / session / logout
+│   └── ai/triage-action.ts# AI claims-triage server action
 ├── lib/
-│   ├── prisma.ts          # Prisma client singleton
-│   ├── auth.ts            # Lucia Auth configuration
-│   ├── utils.ts           # Utility functions
-│   └── zod.ts             # Zod schemas
-├── hooks/                  # Custom React hooks
-├── types/                  # Global TypeScript types
-└── constants/              # Application constants
+│   ├── auth.ts            # Lucia config
+│   ├── prisma.ts          # Prisma singleton
+│   ├── zod.ts             # shared Zod schemas (forms + routes + OpenAPI)
+│   ├── ai/triage.ts       # Claude voucher-fraud co-pilot
+│   └── openapi.ts         # Zod → OpenAPI document
+├── components/            # data-table + shadcn-style UI
+└── middleware.ts          # origin-check for mutating requests
 ```
 
-### Key Architectural Decisions
-
-- **App Router**: Leverages Next.js 14 App Router for server components and streaming
-- **Server Components**: Heavy use of React Server Components for data fetching
-- **Prisma ORM**: Type-safe database access with automatic migration management
-- **Lucia Auth**: Lightweight, secure authentication with session management
-- **Zod Validation**: Runtime type validation for all API inputs and forms
-- **Radix UI Primitives**: Accessible, unstyled component primitives for custom UI
+Data model (Prisma): `User` ↔ `Reclamation` ↔ `Carterecharge`, with `Session` for Lucia and a
+`ResultatRechargeEnum (Traite | NonTraite)`.
 
 ---
 
-## 📸 Screenshots
+## Engineering decisions
+
+- **Source-available, not MIT.** This is a real product; the license keeps commercial use gated while
+  remaining readable/runnable. A valid `LicenseRef-Source-Available-1.0` SPDX id is declared so tooling
+  recognises it. See [LICENSE.md](LICENSE.md).
+- **Cloudflare Hyperdrive → Neon, not D1.** The schema uses Postgres-only features
+  (`fullTextSearch`/`fullTextIndex`, `mode: "insensitive"` filters, `@db.VarChar`, existing Postgres
+  migrations). Hyperdrive pools/caches the Neon connection at the edge with zero schema changes; D1 would
+  force a lossy SQLite rewrite. See [`wrangler.toml`](wrangler.toml).
+- **OpenAPI from Zod, not a separate spec.** The route handlers already validate with Zod, so the spec is
+  generated from the same schemas — a single source of truth and a single Scalar page instead of a full
+  docs platform for what is a small internal API.
+- **AI fails open.** The triage co-pilot always falls back to a deterministic heuristic when there's no
+  API key or the call fails, so CI, local dev, and the public demo never break.
+
+---
+
+## Testing & CI
+
+- **Unit + route tests** (Vitest, mocked Prisma) — 80% line/branch/function/statement thresholds.
+- **E2E** (Playwright) — Lucia login → dashboard → reclamation, against a Postgres 16 service container.
+- **CI** runs lint, typecheck, the test suite (with a real Postgres service), Playwright, and the build;
+  coverage uploads to Codecov.
+- **Security**: CodeQL, gitleaks, Trivy (SHA-pinned), dependency-review. Dependencies via Renovate;
+  releases via release-please; commits via commitlint + husky/lint-staged.
+
+---
+
+## Screenshots
+
+<!-- TODO: refresh screenshots after the redesign. -->
 
 ![Dashboard](docs/screenshots/dashboard.png)
-*Main dashboard with real-time metrics and analytics*
-
-![Features Collage](docs/screenshots/features.png)
-*Feature overview and capabilities showcase*
+![Features](docs/screenshots/features.png)
 
 ---
 
-## 📖 Documentation
+## License
 
-- [Contributing Guide](CONTRIBUTING.md) — How to contribute to the project
-- [Code of Conduct](CODE_OF_CONDUCT.md) — Community standards
-- [Security Policy](SECURITY.md) — Reporting vulnerabilities
-- [License](LICENSE.md) — Source-Available License terms
+[Source-Available License 1.0](LICENSE.md) — free for personal, educational, research, non-profit, and
+security-research use. **Commercial use requires a license** — contact
+[ammari.ali.0001@gmail.com](mailto:ammari.ali.0001@gmail.com). Not an OSI-approved open-source license.
 
----
+## Author
 
-## 🤝 Contributing
-
-We welcome contributions! Please read our [Contributing Guide](CONTRIBUTING.md) for details on:
-
-- Setting up your development environment
-- Code style and conventions
-- Submitting pull requests
-- Database migration guidelines
-
----
-
-## 📄 License
-
-This project is licensed under the [Source-Available License 1.0](LICENSE.md).
-
-- **Free for**: Personal use, education, research, non-profits, and security research
-- **Commercial use**: Requires a Commercial License. Contact [ammari.ali.0001@gmail.com](mailto:ammari.ali.0001@gmail.com)
-
-This is a source-available license. It is NOT an Open Source Initiative (OSI) approved open-source license.
-
----
-
-## 👤 Author
-
-**Ali Ammari**
-
-- GitHub: [@aliammari1](https://github.com/aliammari1)
-- Email: [ammari.ali.0001@gmail.com](mailto:ammari.ali.0001@gmail.com)
-- Portfolio: [aliammari.dev](https://aliammari.dev)
-
----
+**Ali Ammari** — [@aliammari1](https://github.com/aliammari1)
 
 <div align="center">
 
-Built with ❤️ in Tunisia
+Built in Tunisia 🇹🇳
 
 </div>
