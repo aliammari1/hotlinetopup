@@ -5,7 +5,9 @@
 
 # HotlineTopUp
 
-### Open-source recharge-card & customer-claims back-office for prepaid telecom
+### Open-source telecom recharge-card & claims (réclamations) back-office — a self-hostable alternative to Reloadly / Ding-style dashboards
+
+> Production-ready **Next.js 14 + Prisma + Lucia + Bun** SaaS starter, with an AI voucher-fraud triage co-pilot. Self-host it, fork it, or use it as a template.
 
 [![CI](https://github.com/aliammari1/hotlinetopup/actions/workflows/ci.yml/badge.svg)](https://github.com/aliammari1/hotlinetopup/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/aliammari1/hotlinetopup/actions/workflows/codeql.yml/badge.svg)](https://github.com/aliammari1/hotlinetopup/actions/workflows/codeql.yml)
@@ -16,6 +18,14 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)](https://typescriptlang.org)
 [![Prisma](https://img.shields.io/badge/Prisma-5.19-2D3748?style=flat-square&logo=prisma)](https://prisma.io)
 [![Bun](https://img.shields.io/badge/Bun-1.x-000000?style=flat-square&logo=bun)](https://bun.sh)
+
+<br/>
+
+[**▶ Live demo**](https://hotlinetopup.pages.dev) · [**Interactive API playground (/api-docs)**](https://hotlinetopup.pages.dev/api-docs) · [**Use this template**](https://github.com/aliammari1/hotlinetopup/generate) · [**⭐ Star this repo**](https://github.com/aliammari1/hotlinetopup)
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/aliammari1/hotlinetopup)
+
+<!-- TODO: add docs/screenshots/ai-triage.gif — a short loop of the "Suggest with AI" triage button filling the disposition + risk score. See BANNER.md. -->
 
 </div>
 
@@ -38,6 +48,40 @@ over users / cards / claims, Excel import-export, analytics charts, and — the 
 
 ---
 
+## How it compares
+
+Commercial recharge/airtime platforms (Reloadly, Ding, and similar) bundle a hosted dashboard you rent
+per seat and per transaction, with your claims data living on their servers. HotlineTopUp is the
+**self-hostable, source-available back-office layer** for that workflow — you own the data and the deploy.
+
+| | **HotlineTopUp** | Reloadly / Ding-style dashboards |
+| --- | --- | --- |
+| Pricing | **$0 — self-host** (source-available) | per-seat / per-transaction SaaS |
+| Hosting | **Your infra** (Cloudflare + Neon, or any Node/Postgres host) | Vendor-hosted only |
+| Data ownership | **Your Postgres** | Vendor's servers |
+| Claims / réclamation workflow | **Built-in** (Traité / NonTraité dispositions) | Varies / add-on |
+| AI voucher-fraud triage | **Built-in, BYOK** (Anthropic) | Proprietary / none |
+| Source code | **Readable & runnable** | Closed |
+| Use as a starter | **Template repo** + one-click deploy | n/a |
+
+> Not a recharge *gateway* — it doesn't sell airtime. It's the **claims / back-office** layer most
+> teams end up building around one. Bring your own carrier/recharge integration.
+
+---
+
+## Use this as a template
+
+HotlineTopUp doubles as a **production-ready Next.js 14 + Prisma + Lucia SaaS starter** — session auth,
+RSC + server actions, a server-side-paginated TanStack data table, Zod-driven forms **and** OpenAPI, an
+AI feature wired end-to-end (with a no-key fallback), plus the full tooling baseline below. Strip the
+telecom domain and you have a clean internal-tool starter.
+
+- **[Use this template ▸](https://github.com/aliammari1/hotlinetopup/generate)** (GitHub template repo) or fork.
+- **One-click deploy:** the *Deploy to Cloudflare* button below.
+- **Clone & run:** `cp .env.example .env` → set `DATABASE_PRISMA_URL` → `bun install && bun run db:migrate:deploy && bun run db:seed:ci && bun run dev`. The app runs with **zero extra services**; the AI co-pilot and Sentry are optional and degrade to no-ops without keys.
+
+---
+
 ## Demo
 
 > **Live demo:** _hosted on Cloudflare Pages_ — `https://hotlinetopup.pages.dev` (set after the first
@@ -47,6 +91,17 @@ over users / cards / claims, Excel import-export, analytics charts, and — the 
 **Seeded read-only demo login:** matricule `10001` · password `password123`.
 The demo has no `ANTHROPIC_API_KEY`, so the AI co-pilot returns its deterministic heuristic fallback
 (clearly labelled in the UI) — the full Claude path runs locally / in your own deploy with a key set.
+
+> **Try the API without logging in:** the **interactive Scalar playground** at
+> **[`/api-docs`](https://hotlinetopup.pages.dev/api-docs)** lets you explore and call the documented
+> route handlers live (spec generated from the same Zod schemas the routes validate with).
+
+### The AI "Suggest with AI" triage
+
+<!-- TODO: docs/screenshots/ai-triage.gif — record the reclamation update sheet: click "Suggest with AI",
+     watch the risk score + reason appear and the disposition pre-fill. See BANNER.md. -->
+
+![AI claims-triage co-pilot](docs/screenshots/ai-triage.gif)
 
 ### Deploy your own
 
@@ -109,6 +164,8 @@ rather than D1.
 | Validation   | Zod (shared by forms, routes, and the OpenAPI spec)          |
 | AI           | Anthropic Messages API (`claude-haiku-4-5`)                  |
 | Runtime / PM | Bun                                                          |
+| Observability| Sentry + OpenTelemetry (no-op without DSN) · pino logs       |
+| Hardening    | Nonce CSP + HSTS · per-route rate limit + idempotency        |
 | Tests        | Vitest (unit + mocked-Prisma route tests) + Playwright (e2e) |
 | Hosting      | Cloudflare Pages via OpenNext + Hyperdrive → Neon            |
 
@@ -192,17 +249,38 @@ Data model (Prisma): `User` ↔ `Reclamation` ↔ `Carterecharge`, with `Session
   docs platform for what is a small internal API.
 - **AI fails open.** The triage co-pilot always falls back to a deterministic heuristic when there's no
   API key or the call fails, so CI, local dev, and the public demo never break.
+- **Lucia v3 is deprecated upstream.** It's stable and pinned for now; migrating to Oslo + Arctic
+  building blocks (and adding passkeys/WebAuthn) is tracked as a roadmap item in
+  [`GROWTH.md`](GROWTH.md) rather than rushed.
+
+---
+
+## Production hardening
+
+- **Observability** — [Sentry](https://sentry.io) (`@sentry/nextjs`) for error tracking + OpenTelemetry
+  traces on server, edge, and client. All Sentry init is a **no-op without a DSN**, so dev/CI/the demo
+  stay clean. See `.env.example` for the keys.
+- **Structured logging** — [pino](https://getpino.io) JSON logs (`src/lib/logger.ts`) replace
+  `console.*` and swallowed `catch` blocks, so failures are observable and trace-correlatable.
+- **Rate limiting + idempotency** — `src/lib/rate-limit.ts` throttles login (anti-brute-force), the paid
+  AI triage action, and mutating API writes, and supports an `Idempotency-Key` so retries don't
+  double-write or double-bill the AI. Dependency-free (in-process) so it works self-hosted with no Redis;
+  swap the store for a distributed backend when you scale out.
+- **Security headers** — nonce-based **CSP** (`strict-dynamic`, no `unsafe-inline`/`unsafe-eval` in prod;
+  set per request in `src/middleware.ts`) plus **HSTS**, **Referrer-Policy**, **Permissions-Policy**, and
+  the X-* hardening in `next.config.mjs`.
 
 ---
 
 ## Testing & CI
 
-- **Unit + route tests** (Vitest, mocked Prisma) — 80% line/branch/function/statement thresholds.
+- **Unit + route tests** (Vitest, mocked Prisma) — 80% line/branch/function/statement thresholds,
+  **enforced** as a CI gate (covers rate-limiting/idempotency, the AI triage, routes, and middleware).
 - **E2E** (Playwright) — Lucia login → dashboard → reclamation, against a Postgres 16 service container.
 - **CI** runs lint, typecheck, the test suite (with a real Postgres service), Playwright, and the build;
   coverage uploads to Codecov.
-- **Security**: CodeQL, gitleaks, Trivy (SHA-pinned), dependency-review. Dependencies via Renovate;
-  releases via release-please; commits via commitlint + husky/lint-staged.
+- **Security**: CodeQL, gitleaks, Trivy (SHA-pinned), dependency-review. Dependencies via **Renovate**
+  (`renovate.json`); releases via release-please; commits via commitlint + husky/lint-staged.
 
 ---
 
@@ -223,8 +301,9 @@ framing is the point:
 
 - **Show HN / Product Hunt angle:** _"An open-source recharge-card & claims back-office for prepaid
   telecom — with an AI voucher-fraud triage co-pilot (Next.js 14, Prisma, Lucia, Cloudflare)."_
-- **Topics:** `nextjs` · `prisma` · `lucia-auth` · `telecom` · `back-office` · `fraud-detection` ·
-  `claims-management` · `cloudflare-pages` · `hyperdrive` · `anthropic` · `bun` · `typescript`.
+- **Topics:** `nextjs` · `prisma` · `saas` · `telecom` · `self-hosted` · `open-source-alternative` ·
+  `saas-starter` · `lucia-auth` · `back-office` · `fraud-detection` · `claims-management` ·
+  `cloudflare-pages` · `anthropic` · `bun` · `typescript`.
 - **Self-hosting / awesome lists:** a fit for _awesome-nextjs_ (App Router + RSC + server actions
   reference) and _awesome-selfhosted_ (self-hostable internal tool with its own source-available
   license, Docker-free Bun/Postgres setup, and a one-click Cloudflare deploy).
@@ -236,6 +315,20 @@ framing is the point:
 [Source-Available License 1.0](LICENSE.md) — free for personal, educational, research, non-profit, and
 security-research use. **Commercial use requires a license** — contact
 [ammari.ali.0001@gmail.com](mailto:ammari.ali.0001@gmail.com). Not an OSI-approved open-source license.
+
+## Related projects
+
+Part of a wider set of open-source, self-hostable tools by [@aliammari1](https://github.com/aliammari1):
+
+- **[JobPrep](https://github.com/aliammari1/JobPrep)** — open-source, BYOK AI interview-prep platform (self-host alternative to Final Round AI).
+- **[github-traffic-analytics](https://github.com/aliammari1/github-traffic-analytics)** — self-hosted GitHub repo analytics; keep traffic/clones past GitHub's 14-day window.
+- **[readrealm](https://github.com/aliammari1/readrealm)** — open-source AI book-chat (one backend → web + mobile).
+- **[WeDrive](https://github.com/aliammari1/WeDrive)** — open-source carpooling (BlaBlaCar-style).
+- **[awesome-ai-tools](https://github.com/aliammari1/awesome-ai-tools)** — a curated, weekly-updated index of AI tools.
+
+> More at the [profile hub →](https://github.com/aliammari1).
+
+---
 
 ## Author
 
