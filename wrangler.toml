@@ -1,0 +1,30 @@
+# Cloudflare Pages deployment for the Next.js app via @opennextjs/cloudflare.
+#
+# DB decision: keep PostgreSQL behind Cloudflare Hyperdrive -> Neon, rather than
+# migrating to D1 (SQLite). The Prisma schema relies on Postgres-only features —
+# `previewFeatures = ["fullTextSearch","fullTextIndex"]`, `mode: "insensitive"`
+# query filters (used throughout src/lib/filter-column.ts), `@db.VarChar` native
+# types, and the 5 existing Postgres migrations. Hyperdrive pools and caches the
+# Neon connection at the edge with ZERO schema changes; D1 would force a lossy
+# SQLite rewrite. See README "Engineering decisions".
+
+name = "hotlinetopup"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+pages_build_output_dir = ".open-next/assets"
+
+# Hyperdrive binding -> Neon Postgres. Create with:
+#   wrangler hyperdrive create hotlinetopup-db \
+#     --connection-string="postgresql://USER:PASS@HOST.neon.tech/db?sslmode=require"
+# then paste the returned id below. At runtime, read the pooled connection
+# string from env.HYPERDRIVE.connectionString and feed it to Prisma's
+# DATABASE_PRISMA_URL.
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "REPLACE_WITH_HYPERDRIVE_ID"
+
+[vars]
+NODE_ENV = "production"
+# ANTHROPIC_API_KEY is set as an encrypted secret (wrangler pages secret put),
+# not committed here. Without it, the AI triage co-pilot uses its no-key fallback.

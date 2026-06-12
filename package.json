@@ -106,6 +106,7 @@
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "eslint-plugin-tailwindcss": "^3.17.4",
+    "@opennextjs/cloudflare": "^1.0.0",
     "eslint-plugin-unused-imports": "^3.2.0",
     "husky": "^9.1.7",
     "jsdom": "^25.0.1",
@@ -116,7 +117,8 @@
     "tailwindcss": "^3.4.10",
     "ts-node": "^10.9.2",
     "typescript": "^5.5.4",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "wrangler": "^3.99.0"
   },
   "prisma": {
     "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
